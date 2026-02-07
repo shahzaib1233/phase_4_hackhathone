@@ -13,7 +13,7 @@ function getUserIdFromToken(): string | null {
         const jsonPayload = decodeURIComponent(
           atob(base64)
             .split('')
-            .map(function(c) {
+            .map(function (c) {
               return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
             })
             .join('')
@@ -46,7 +46,7 @@ class TaskService {
       return tasks.map(task => ({
         ...task,
         id: task.id.toString(),
-        userId: task.user_id ? task.user_id.toString() : task.userId
+        userId: task.user_id ? task.user_id.toString() : task.userId,
       }));
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -61,7 +61,7 @@ class TaskService {
       return {
         ...task,
         id: task.id.toString(),
-        userId: task.user_id ? task.user_id.toString() : task.userId
+        userId: task.user_id ? task.user_id.toString() : task.userId,
       };
     } catch (error) {
       console.error(`Error fetching task with id ${id}:`, error);
@@ -69,7 +69,9 @@ class TaskService {
     }
   }
 
-  async createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'userId'>): Promise<Task> {
+  async createTask(
+    taskData: Omit<Task, 'id' | 'createdAt' | 'userId'>
+  ): Promise<Task> {
     try {
       // Get user ID from token to include in the request body as expected by backend
       const userId = getUserIdFromToken();
@@ -80,7 +82,7 @@ class TaskService {
       // Include user_id in the request body as expected by the backend model
       const taskDataWithUserId = {
         ...taskData,
-        user_id: userId
+        user_id: userId,
       };
 
       const newTask = await api.post<any>(this.basePath, taskDataWithUserId);
@@ -88,7 +90,7 @@ class TaskService {
       return {
         ...newTask,
         id: newTask.id.toString(),
-        userId: newTask.user_id ? newTask.user_id.toString() : newTask.userId
+        userId: newTask.user_id ? newTask.user_id.toString() : newTask.userId,
       };
     } catch (error) {
       console.error('Error creating task:', error);
@@ -98,21 +100,25 @@ class TaskService {
 
   async updateTask(id: string, taskData: Partial<Task>): Promise<Task> {
     try {
-      // Prepare the update data, excluding user_id if present to avoid conflicts
+      // Prepare the update data, excluding userId if present to avoid conflicts
       const updateData = { ...taskData };
-      if (updateData.hasOwnProperty('user_id')) {
-        delete updateData.user_id;
-      }
+
+      // Remove userId - users shouldn't be able to change task ownership
       if (updateData.hasOwnProperty('userId')) {
         delete updateData.userId;
       }
 
-      const updatedTask = await api.put<any>(`${this.basePath}/${id}`, updateData);
+      const updatedTask = await api.put<any>(
+        `${this.basePath}/${id}`,
+        updateData
+      );
       // Convert backend response to match frontend types
       return {
         ...updatedTask,
         id: updatedTask.id.toString(),
-        userId: updatedTask.user_id ? updatedTask.user_id.toString() : updatedTask.userId
+        userId: updatedTask.user_id
+          ? updatedTask.user_id.toString()
+          : updatedTask.userId,
       };
     } catch (error) {
       console.error(`Error updating task with id ${id}:`, error);
@@ -131,14 +137,21 @@ class TaskService {
 
   async toggleTaskCompletion(id: string): Promise<Task> {
     try {
-      // Use the PATCH endpoint for toggling completion status
-      const updatedTask = await api.request<Task>(`${this.basePath}/${id}/complete`, {
-        method: 'PATCH'
+      // First get the current task to toggle completion status
+      const currentTask = await this.getTaskById(id);
+
+      // Update task with toggled completion status using PUT
+      const updatedTask = await api.put<any>(`${this.basePath}/${id}`, {
+        completed: !currentTask.completed,
       });
-      // Ensure the ID remains as a string to match the frontend type
+
+      // Convert backend response to match frontend types
       return {
         ...updatedTask,
-        id: updatedTask.id.toString()
+        id: updatedTask.id.toString(),
+        userId: updatedTask.user_id
+          ? updatedTask.user_id.toString()
+          : updatedTask.userId,
       };
     } catch (error) {
       console.error(`Error toggling task completion for id ${id}:`, error);

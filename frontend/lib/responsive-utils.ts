@@ -105,7 +105,7 @@ export function getResponsiveValue<T>(
   } else if (width >= BREAKPOINTS.md && values.md !== undefined) {
     return values.md;
   } else if (width >= BREAKPOINTS.sm && values.sm !== undefined) {
-    return values.sm'];
+    return values.sm;
   } else {
     return values.base;
   }

@@ -63,7 +63,7 @@ export class UndoManager<T = any> {
     if (action) {
       this.redoStack.push(action);
     }
-    return action;
+  return action || null;  // Convert undefined to null
   }
 
   /**
@@ -79,7 +79,7 @@ export class UndoManager<T = any> {
     if (action) {
       this.stack.push(action);
     }
-    return action;
+  return action || null;  // Convert undefined to null
   }
 
   /**

@@ -57,11 +57,19 @@ export const Header = ({ user, onSignOut }: HeaderProps) => {
             </Button>
           ) : (
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/signin">Sign In</Link>
+              <Button variant="outline" size="sm" >
+                <Link href="/signin">
+  <Button variant="outline" size="sm">
+    Sign In
+  </Button>
+</Link>
               </Button>
-              <Button size="sm" asChild>
-                <Link href="/signup">Sign Up</Link>
+              <Button size="sm" >
+                <Link href="/signup">
+  <Button variant="outline" size="sm">
+    Sign up
+  </Button>
+</Link>
               </Button>
             </div>
           )}

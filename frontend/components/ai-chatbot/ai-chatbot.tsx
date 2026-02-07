@@ -40,7 +40,7 @@ export default function AIChatbot() {
 
     try {
       // Send message to backend
-      const response = await chatService.sendMessage(inputValue, conversationId);
+      const response = await chatService.sendMessage(inputValue, conversationId || undefined);
 
       // Update conversation ID if new conversation was created
       if (response.conversation_id && !conversationId) {
